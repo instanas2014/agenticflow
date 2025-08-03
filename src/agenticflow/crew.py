@@ -20,16 +20,37 @@ class Agenticflow():
     # If you would like to add tools to your agents, you can learn more about it here:
     # https://docs.crewai.com/concepts/agents#agent-tools
     @agent
-    def researcher(self) -> Agent:
+    def post_research_agent(self) -> Agent:
         return Agent(
-            config=self.agents_config['researcher'], # type: ignore[index]
+            config=self.agents_config['post_research_agent'], # type: ignore[index]
             verbose=True
         )
 
     @agent
-    def reporting_analyst(self) -> Agent:
+    def post_generation_agent(self) -> Agent:
         return Agent(
-            config=self.agents_config['reporting_analyst'], # type: ignore[index]
+            config=self.agents_config['post_generation_agent'], # type: ignore[index]
+            verbose=True
+        )
+
+    @agent
+    def post_review_agent(self) -> Agent:
+        return Agent(
+            config=self.agents_config['post_review_agent'], # type: ignore[index]
+            verbose=True
+        )
+
+    @agent
+    def post_refine_agent(self) -> Agent:
+        return Agent(
+            config=self.agents_config['post_refine_agent'], # type: ignore[index]
+            verbose=True
+        )
+
+    @agent
+    def manager_agent(self) -> Agent:
+        return Agent(
+            config=self.agents_config['manager_agent'], # type: ignore[index]
             verbose=True
         )
 
@@ -43,22 +64,64 @@ class Agenticflow():
         )
 
     @task
-    def reporting_task(self) -> Task:
+    def post_generation_task(self) -> Task:
         return Task(
-            config=self.tasks_config['reporting_task'], # type: ignore[index]
-            output_file='report.md'
+            config=self.tasks_config['post_generation_task'], # type: ignore[index]
+        )
+
+    @task
+    def post_review_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['post_review_task'], # type: ignore[index]
+        )
+
+    @task
+    def post_refine_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['post_refine_task'], # type: ignore[index]
+            output_file='final_post.md'
+        )
+
+    @task
+    def manager_coordination_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['manager_coordination_task'], # type: ignore[index]
         )
 
     @crew
     def crew(self) -> Crew:
-        """Creates the Agenticflow crew"""
-        # To learn how to add knowledge sources to your crew, check out the documentation:
-        # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
-
+        """Creates the initial sequential crew for content creation"""
         return Crew(
-            agents=self.agents, # Automatically created by the @agent decorator
-            tasks=self.tasks, # Automatically created by the @task decorator
+            agents=self.agents,
+            tasks=[
+                self.research_task(),
+                self.post_generation_task(),
+                self.post_review_task(),
+                self.post_refine_task()
+            ],
             process=Process.sequential,
             verbose=True,
-            # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
+            memory = True
         )
+    
+    def feedback_crew(self) -> Crew:
+        return Crew(
+            agents=self.agents,
+            tasks=[self.manager_coordination_task()],
+            process=Process.hierarchical,
+            manager_llm="gpt-4o",
+            memory = True,
+            max_iter=3,  # Prevent infinite loops
+            verbose=True,
+        )
+
+    # Remove this entire method - no longer needed!
+    # def create_single_agent_crew(self, agent_name: str, task: Task) -> Crew:
+    #     """Create a crew with a single agent for feedback-driven tasks"""
+    #     agent = getattr(self, agent_name)()
+    #     return Crew(
+    #         agents=[agent],
+    #         tasks=[task],
+    #         process=Process.sequential,  # Single agent, so sequential is fine
+    #         verbose=True
+    #     )

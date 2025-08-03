@@ -1,3 +1,11 @@
 .env
 __pycache__/
 .DS_Store
+
+# Generated files
+final_post.md
+src/ui/saved_posts/
+post_history.json
+
+# Streamlit
+.streamlit/

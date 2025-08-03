@@ -1,17 +1,82 @@
 research_task:
   description: >
-    Conduct a thorough research about {topic}
-    Make sure you find any interesting and relevant information given
-    the current year is {current_year}.
+    Conduct thorough research on {topic} using the Perplexity API.
+    Gather key facts, data, and relevant perspectives on this topic.
+    Make sure to include current information as of {current_year}.
   expected_output: >
-    A list with 10 bullet points of the most relevant information about {topic}
-  agent: researcher
+    A well-structured summary of key facts, data, and relevant perspectives on {topic}.
+    The summary should be comprehensive yet concise, highlighting the most important points.
+  agent: post_research_agent
 
-reporting_task:
+post_generation_task:
   description: >
-    Review the context you got and expand each topic into a full section for a report.
-    Make sure the report is detailed and contains any and all relevant information.
+    Based on the research summary provided, draft compelling content about {topic}.
+    If content_type is "LinkedIn Post (3000 character limit)", create a social media post suitable for LinkedIn with approximately {length} characters.
+    If content_type is "Blog Post (No length limit)", create a comprehensive blog post.
+    The content should be engaging and suitable for a professional audience.
+    Focus on the most interesting and relevant aspects of the research.
   expected_output: >
-    A fully fledged report with the main topics, each with a full section of information.
-    Formatted as markdown without '```'
-  agent: reporting_analyst
+    A draft that effectively communicates the key points from the research.
+    For LinkedIn posts: engaging, concise (within platform character limits), and professional in tone.
+    For blog posts: comprehensive, well-structured, and informative content.
+  agent: post_generation_agent
+
+post_review_task:
+  description: >
+    Review the generated content for tone, clarity, grammar, and alignment with the research.
+    Evaluate whether the content effectively communicates the key points while maintaining a professional tone.
+    Check for any grammatical errors, awkward phrasing, or unclear messaging.
+    For LinkedIn posts, ensure it's within the 3000 character limit.
+    For blog posts, ensure proper structure and flow.
+  expected_output: >
+    Detailed feedback on the content's quality, including specific suggestions for improvement if needed.
+    If the content meets all quality standards, provide a simple "approved" status.
+  agent: post_review_agent
+
+post_refine_task:
+  description: >
+    Using the feedback from the review and the original draft, produce a final, refined version of the content.
+    If content_type is "LinkedIn Post (3000 character limit)", ensure it's within 3000 characters and optimized for the linkedin platform.
+    If content_type is "Blog Post (No length limit)", format it with proper frontmatter:
+    ---
+    title: <blog title based on topic>
+    date: 2025-06-02 00:00:00 +0800
+    categories: [Generative AI]
+    tags: [Generative AI, China, AI Models, Baidu, Alibaba, ByteDance, iFlytek, DeepSeek, ERNIE, Qwen, SparkDesk, RAG, Vector Search]
+    ---
+    Address any issues identified in the review while maintaining the core message and engagement value.
+    Ensure the final content is highly polished and ready for publication.
+  expected_output: >
+    A final, publication-ready piece of content that incorporates the feedback and represents
+    a polished, professional piece optimized for engagement.
+    For LinkedIn posts: Plain text within 3000 characters, ready to be copied directly to LinkedIn.
+    For blog posts: Markdown with frontmatter followed by well-structured content.
+  agent: post_refine_agent
+  output_file: 'final_post.md'
+
+manager_coordination_task:
+  description: >
+    As the workflow manager, coordinate the entire content creation process intelligently.
+    
+    Initial workflow: Research → Generation → Review → Refine
+    
+    If user_feedback is provided:
+    - Analyze the feedback to understand what needs improvement
+    - Determine which agents should work and in what sequence
+    - Route tasks appropriately based on feedback content:
+      * "not accurate", "wrong information", "need better research" → route to research agent
+      * "refine wording", "improve language", "better tone" → route to refine agent  
+      * "regenerate", "different approach", "start over" → route to generation agent
+      * "review again", "check quality" → route to review agent
+    - Coordinate multiple agents if needed for complex feedback
+    - Ensure the final output addresses all user concerns
+    
+    Current content to improve: {current_content if current_content else "Initial content creation - no existing content"}
+    User feedback: {user_feedback if user_feedback else "No feedback provided - initial creation"}
+    Improvement request: {improvement_request if improvement_request else "Create initial content"}
+    Iteration count: {iteration_count if iteration_count else 0}
+  expected_output: >
+    Coordinated workflow execution that results in content that addresses user feedback.
+    The manager should intelligently route tasks and ensure quality outcomes through
+    appropriate agent coordination and task sequencing.
+  agent: manager_agent

@@ -15,11 +15,14 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
 def run():
     """
-    Run the crew.
+    Run the social media post creation crew.
     """
     inputs = {
-        'topic': 'AI LLMs',
-        'current_year': str(datetime.now().year)
+        'topic': 'The Impact of Artificial Intelligence on Modern Healthcare',
+        'current_year': str(datetime.now().year),
+        'length': 2500,
+        'tone' : 'Professional',
+        'content_type': 'LinkedIn Post (3000 character limit)'
     }
     
     try:
@@ -30,10 +33,10 @@ def run():
 
 def train():
     """
-    Train the crew for a given number of iterations.
+    Train the social media post creation crew for a given number of iterations.
     """
     inputs = {
-        "topic": "AI LLMs",
+        "topic": "The Impact of Artificial Intelligence on Modern Healthcare",
         'current_year': str(datetime.now().year)
     }
     try:
@@ -54,10 +57,10 @@ def replay():
 
 def test():
     """
-    Test the crew execution and returns the results.
+    Test the social media post creation crew execution and returns the results.
     """
     inputs = {
-        "topic": "AI LLMs",
+        "topic": "The Impact of Artificial Intelligence on Modern Healthcare",
         "current_year": str(datetime.now().year)
     }
     
