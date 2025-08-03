@@ -1,6 +1,14 @@
 # Social Media Post Creation Crew
 
-Welcome to the Social Media Post Creation Crew project, powered by [crewAI](https://crewai.com). This project demonstrates a multi-agent AI system that creates polished social media posts through a collaborative workflow using different LLM providers. The system leverages the powerful and flexible framework provided by crewAI to enable agents to collaborate effectively on creating engaging social media content.
+Created this project to explore [crewAI](https://crewai.com). This project demonstrates an multi-agent AI system that creates polished social media posts through a **two-phase collaborative workflow** using different LLM providers and an intelligent feedback system.
+
+## 🚀 Key Features
+
+- **Two-Phase Workflow**: Sequential creation + Hierarchical feedback processing
+- **Interactive Feedback System**: Real-time content improvement based on user input
+- **Multi-LLM Architecture**: Leverages Perplexity, OpenAI, and Gemini APIs
+- **Streamlit UI**: User-friendly interface with advanced customization options
+- **Intelligent Manager Agent**: Routes feedback to appropriate specialists
 
 ## Installation
 
@@ -18,9 +26,18 @@ Next, navigate to your project directory and install the dependencies:
 ```bash
 crewai install
 ```
-### Customizing
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+### Environment Setup
+
+**Add your API keys into the `.env` file:**
+
+```env
+OPENAI_API_KEY=your_openai_key_here
+PERPLEXITY_API_KEY=your_perplexity_key_here
+GOOGLE_API_KEY=your_gemini_key_here
+```
+
+### Customizing
 
 - Modify `src/agenticflow/config/agents.yaml` to define your agents
 - Modify `src/agenticflow/config/tasks.yaml` to define your tasks
@@ -29,21 +46,9 @@ crewai install
 
 ## Running the Project
 
-### Command Line Interface
+### Streamlit UI (Recommended)
 
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
-
-```bash
-$ crewai run
-```
-
-This command initializes the AgenticFlow Crew, assembling the agents and assigning them tasks as defined in your configuration.
-
-This example will create a `final_post.md` file containing a polished social media post about "The Impact of Artificial Intelligence on Modern Healthcare" in the root folder.
-
-### Streamlit UI
-
-The project also includes a user-friendly Streamlit interface for creating social media posts. To run the UI:
+The project includes a comprehensive Streamlit interface for creating and refining social media posts:
 
 ```bash
 # Navigate to the UI directory
@@ -53,34 +58,100 @@ cd src/ui
 streamlit run app.py
 ```
 
-The UI provides:
-- A text input area for entering your post topic
-- Advanced options for platform, tone, and length
-- A display area for the generated post
-- Buttons to post to LinkedIn (placeholder) and download as Markdown
+**UI Features:**
+- 📝 Topic input with content type selection (LinkedIn Post/Blog Post)
+- ⚙️ Advanced options: platform, tone, length customization
+- 🔄 **Real-time feedback system** with content editing
+- 📊 **Interactive improvement workflow**
+- 💾 Content history and version management
+- 📄 Download as Markdown functionality
 
-For more details about the UI, see the [UI README](src/ui/README.md).
+### Command Line Interface
 
-## Understanding Your Crew
+To run the basic crew workflow from the command line:
 
-The Social Media Post Creation Crew is composed of four specialized AI agents, each using a different LLM provider:
+```bash
+$ crewai run
+```
 
-1. **Post Research Agent**: Uses the Perplexity API to perform in-depth research on the user-provided topic. This agent's output is a well-structured summary of key facts, data, and relevant perspectives.
+This creates a `final_post.md` file with the generated content.
 
-2. **Post Generation Agent**: Uses the Grok API to draft a compelling social media post based on the research summary from the previous agent. The draft is engaging, concise, and suitable for a professional audience.
+## 🏗️ Architecture Overview
 
-3. **Post Review Agent**: Uses the Anthropic Claude API to review the generated post for tone, clarity, grammar, and alignment with the initial research. It provides constructive feedback or a simple "approved" status.
+### Two-Phase Workflow System
 
-4. **Post Refine and Iterate Agent**: Uses the OpenAI API to take the feedback from the Review Agent and the original draft to produce a final, refined version of the post. This agent makes the post highly polished and ready for publication.
+#### **Phase 1: Initial Creation (Sequential)**
+1. **Research** → **Generation** → **Review** → **Refine**
+2. Uses `Agenticflow().crew().kickoff()` for predictable, ordered execution
 
-These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve the objective of creating a high-quality social media post. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+#### **Phase 2: Feedback Processing (Hierarchical)**
+1. **Manager Agent** analyzes user feedback
+2. **Intelligent Routing** to appropriate specialists:
+   - "not accurate" → Research Agent
+   - "refine wording" → Refine Agent
+   - "regenerate" → Generation Agent
+   - "review again" → Review Agent
+3. Uses `Agenticflow().feedback_crew().kickoff()` for smart coordination
 
-## Support
+## 🤖 Understanding Your Crew
 
-For support, questions, or feedback regarding the Agenticflow Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+The Social Media Post Creation Crew consists of **5 specialized AI agents**:
 
-Let's create wonders together with the power and simplicity of crewAI.
+### Core Agents
+
+1. **Post Research Agent** (Perplexity Sonar Pro)
+   - Performs in-depth research with real-time web access
+   - Gathers key facts, data, and current perspectives
+   - Outputs well-structured research summaries
+
+2. **Post Generation Agent** (OpenAI GPT-4o)
+   - Creates compelling social media content
+   - Adapts tone and style based on platform and requirements
+   - Generates engaging, professional posts
+
+3. **Post Review Agent** (Gemini 2.0 Flash)
+   - Reviews content for quality, tone, and accuracy
+   - Checks grammar, clarity, and alignment with research
+   - Provides constructive feedback for improvements
+
+4. **Post Refine Agent** (OpenAI GPT-4o)
+   - Produces final, polished content
+   - Incorporates feedback while maintaining message integrity
+   - Ensures publication-ready quality
+
+### Management Layer
+
+5. **Manager Agent** (OpenAI GPT-4o)
+   - **NEW**: Coordinates feedback-driven improvements
+   - Analyzes user feedback and routes to appropriate agents
+   - Manages complex, multi-agent improvement workflows
+   - Ensures efficient task delegation and quality outcomes
+
+## 📁 Project Structure
+agenticflow/
+├── src/
+│   ├── agenticflow/          # Core crew logic
+│   │   ├── config/           # Agent and task configurations
+│   │   ├── crew.py          # Two-phase crew definitions
+│   │   └── tools/           # Custom tools
+│   └── ui/                  # Streamlit interface
+│       ├── app.py          # Main UI application
+│       ├── components/     # UI components
+│       └── utils/          # Utility functions
+├── knowledge/              # Knowledge base
+├── saved_posts/           # Generated content history
+└── .env                   # API keys configuration
+
+
+## 🔄 Feedback System
+
+The enhanced feedback system allows users to:
+
+- **Edit content directly** in the UI
+- **Provide specific feedback** ("improve accuracy", "refine tone", etc.)
+- **Trigger targeted improvements** via the Manager Agent
+- **Iterate multiple times** until satisfied
+- **Save and track versions** of content
+
+The Manager Agent intelligently routes feedback to the most appropriate specialist, ensuring efficient and effective improvements.
+
